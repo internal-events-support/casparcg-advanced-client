@@ -546,7 +546,7 @@ function openMain(): void {
   if (win) { win.show(); win.focus(); return; }
   win = new BrowserWindow({
     width: 1560, height: 960, minWidth: 1180, minHeight: 700, title: 'CasparCG Advanced Client', icon: ICON, backgroundColor: '#1e1e1e',
-    titleBarStyle: 'hidden', titleBarOverlay: { color: '#383838', symbolColor: '#e8e8e8', height: 48 }, webPreferences: { ...web(), backgroundThrottling: false },
+    titleBarStyle: 'hidden', titleBarOverlay: { color: '#383838', symbolColor: '#e8e8e8', height: 47 }, webPreferences: { ...web(), backgroundThrottling: false },
   });
   win.setMenuBarVisibility(false);
   guard(win);
@@ -562,7 +562,7 @@ function openSettings(): void {
   if (settingsWin) { settingsWin.show(); settingsWin.focus(); return; }
   settingsWin = new BrowserWindow({
     width: 900, height: 700, minWidth: 760, minHeight: 520, title: 'Settings', icon: ICON, backgroundColor: '#1e1e1e', parent: win ?? undefined,
-    titleBarStyle: 'hidden', titleBarOverlay: { color: '#383838', symbolColor: '#e8e8e8', height: 38 }, webPreferences: web(),
+    titleBarStyle: 'hidden', titleBarOverlay: { color: '#383838', symbolColor: '#e8e8e8', height: 37 }, webPreferences: web(),
   });
   settingsWin.removeMenu();
   guard(settingsWin);
