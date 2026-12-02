@@ -17,7 +17,7 @@ import { carryOver, OLD_FOLDER } from './migrate';
 import { pickMain, startOverlay, type OverlayView } from './overlay';
 import { Preview } from './preview';
 import { Runner } from './runner';
-import { appIcon, exeFilters, exeName, findExeIn, setAppId } from '@neriftafu/app-core/main/platform';
+import { appIcon, exeFilters, exeName, findExeIn, ownTitleBar, setAppId } from '@neriftafu/app-core/main/platform';
 import { mayStart, releasesPage, Updater } from '@neriftafu/app-core/main/updater';
 import { addresses, Web, type Client, type WebHooks } from './web';
 
@@ -80,6 +80,7 @@ function log(dir: LogLine['dir'], device: string, text: string): void {
   logs.push(l);
   if (logs.length > 2000) logs.splice(0, 500);
   tell('log', l);
+  settingsWin?.webContents.send('log', l);
 }
 const toast = (text: string, kind: 'ok' | 'bad' = 'ok') => { const c = asking.getStore(); if (c) c.send('toast', text, kind); else tell('toast', text, kind); };
 const problem = (e: unknown) => { const m = e instanceof Error ? e.message : String(e); log('err', '', m); toast(m, 'bad'); };
@@ -481,6 +482,7 @@ const handlers: Record<string, (...a: never[]) => unknown> = {
   presetRemove: (name: string) => { fs.rmSync(presetFile(name), { force: true }); return presetNames(); },
   presets: () => presetNames(),
   getSettings: () => settings,
+  logs: () => logs,
   setSettings: async (patch: Partial<Settings>) => {
     checkSettings(who(), patch);
     if (patch.web) {
@@ -549,7 +551,7 @@ function openMain(): void {
   if (win) { win.show(); win.focus(); return; }
   win = new BrowserWindow({
     width: 1560, height: 960, minWidth: 1180, minHeight: 700, title: 'CasparCG Advanced Client', icon: ICON, backgroundColor: '#1e1e1e',
-    titleBarStyle: 'hidden', titleBarOverlay: { color: '#383838', symbolColor: '#e8e8e8', height: 47 }, webPreferences: { ...web(), backgroundThrottling: false },
+    ...ownTitleBar(47), webPreferences: { ...web(), backgroundThrottling: false },
   });
   win.setMenuBarVisibility(false);
   guard(win);
@@ -565,7 +567,7 @@ function openSettings(): void {
   if (settingsWin) { settingsWin.show(); settingsWin.focus(); return; }
   settingsWin = new BrowserWindow({
     width: 900, height: 700, minWidth: 760, minHeight: 520, title: 'Settings', icon: ICON, backgroundColor: '#1e1e1e', parent: win ?? undefined,
-    titleBarStyle: 'hidden', titleBarOverlay: { color: '#383838', symbolColor: '#e8e8e8', height: 37 }, webPreferences: web(),
+    ...ownTitleBar(37), webPreferences: web(),
   });
   settingsWin.removeMenu();
   guard(settingsWin);

@@ -1,6 +1,6 @@
 // Settings window (same layout as Google Meet ISO's): sidebar plus grouped rows. Every control saves straight away.
-import type { DeviceState, Settings, UpdateState } from '../shared/types';
-import { h, icon, iconButton, popup, toggle, type Child } from '@neriftafu/app-core/ui/kit';
+import type { DeviceState, LogLine, Settings, UpdateState } from '../shared/types';
+import { button, h, icon, iconButton, popup, textField, toggle, type Child } from '@neriftafu/app-core/ui/kit';
 import { toast, vt } from './store';
 
 let s: Settings;
@@ -117,6 +117,47 @@ const PANES: Record<string, { label: string; icon: string; build: () => Promise<
     ['Files', [['Ctrl+N', 'New'], ['Ctrl+O', 'Open'], ['Ctrl+S', 'Save'], ['Ctrl+Shift+S', 'Save as'], ['Ctrl+W', 'Close tab'], ['Ctrl+Tab', 'Next tab'], ['Ctrl+F', 'Search library']]]].map(([t, r]) => section(t as string, (r as string[][]).map(([k, l]) => row(l, h('kbd', k))))) },
 };
 
+// ---- activity: what was sent to the servers and what came back, and anything that went wrong ----
+let logs: LogLine[] = [];
+let addLog: ((l: LogLine) => void) | null = null;
+vt.on('log', ((l: LogLine) => { logs.push(l); if (logs.length > 2000) logs.splice(0, 500); addLog?.(l); }) as never);
+
+function activity(): HTMLElement[] {
+  const list = h('div.s-log-list');
+  let only = false;
+  let follow = true;
+  const time = (t: number) => new Date(t).toLocaleTimeString('en-GB') + '.' + String(t % 1000).padStart(3, '0');
+  const add = (l: LogLine) => {
+    if (only && l.dir !== 'err') return;
+    list.append(h(`div.s-log-row.lv-${l.dir === 'err' ? 'error' : l.dir === 'in' ? 'verbose' : 'info'}`, h('span.t', time(l.t)), h('span.g', l.device), h('span.l', { out: 'Sent', in: 'Reply', info: 'Info', err: 'Problem' }[l.dir]), h('span.m', l.text)));
+    while (list.children.length > 800) list.firstElementChild!.remove();
+    if (follow) list.scrollTop = list.scrollHeight;
+  };
+  const all = () => { list.textContent = ''; follow = false; logs.forEach(add); follow = true; list.scrollTop = list.scrollHeight; };
+  // Stay on the newest line unless scrolled back; a hidden or resized list loses its place, so put it back.
+  let height = 0;
+  list.addEventListener('scroll', () => { if (list.clientHeight && list.clientHeight === height) follow = list.scrollTop + height > list.scrollHeight - 40; });
+  new ResizeObserver(() => { height = list.clientHeight; if (height && follow) list.scrollTop = list.scrollHeight; }).observe(list);
+  const hist: string[] = [];
+  let hi = 0;
+  const cmd = textField('', () => undefined, { placeholder: 'Send a command to the server, e.g. INFO 1', cls: 'cmd' });
+  cmd.el.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowUp' && hist.length) { hi = Math.max(0, hi - 1); cmd.el.value = hist[hi]; e.preventDefault(); }
+    if (e.key === 'ArrowDown' && hist.length) { hi = Math.min(hist.length, hi + 1); cmd.el.value = hist[hi] ?? ''; e.preventDefault(); }
+    if (e.key !== 'Enter' || !cmd.el.value.trim()) return;
+    e.stopImmediatePropagation();
+    const c = cmd.el.value.trim();
+    hist.push(c);
+    hi = hist.length;
+    cmd.el.value = '';
+    void call<string[]>('raw', s.devices[0]?.name ?? '', c).then((r) => { for (const l of (r ?? []).slice(0, 200)) add({ t: Date.now(), dir: 'in', device: '', text: l }); });
+  });
+  addLog = add;
+  void call<LogLine[]>('logs').then((l) => { logs = l ?? []; all(); });
+  return [h('section.s-logs', list, h('div.s-log-bar', locked ? null : cmd.el, h('span.spacer'), h('span.s-log-group', 'Problems only', toggle(false, (v) => { only = v; all(); }, { cls: 'sm' }).el), button('Clear', () => { logs = []; all(); }, 'sm')))];
+}
+PANES.activity = { label: 'Activity', icon: 'list', build: activity };
+
 if (away) delete PANES.updates;
 else vt.on('update', (() => { if (pane === 'updates') void render(); }) as never);
 
@@ -133,7 +174,10 @@ async function render(): Promise<void> {
     side.append(b);
   }
   const top = scroll.scrollTop;
+  if (pane !== 'activity') addLog = null;
   const els = await PANES[pane].build();
+  // The activity log fills the pane and scrolls itself.
+  scroll.classList.toggle('fill', pane === 'activity');
   scroll.replaceChildren(h('div.s-pane', ...els));
   scroll.scrollTop = top;
 }
