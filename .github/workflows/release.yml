@@ -1,4 +1,4 @@
-# Builds the Windows installer, and the files installed copies update themselves from, and adds them to the GitHub
+# Builds the Windows installer and the Linux AppImage and .deb, and the files installed copies update themselves from, and adds them to the GitHub
 # Release whenever a version is cut (a v*.*.* tag, pushed or made by creating a release on GitHub). Cut a version with:
 #   npm version <patch|minor|major|x.y.z> && git push --follow-tags
 # Every installed copy then updates to it, unless it is a pre-release (v1.2.3-beta.1).
@@ -96,3 +96,71 @@ jobs:
           else
             gh release create "$TAG" "${files[@]}" "${feed[@]}" "${pre[@]}" --verify-tag --title "CasparCG Advanced Client $TAG" --generate-notes
           fi
+
+  # The AppImage updates itself from latest-linux.yml, as the installer does from latest.yml. It waits for the Windows
+  # job, which makes the release.
+  linux:
+    needs: windows
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TAG: ${{ github.event_name == 'push' && github.ref_name || github.event.inputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG || github.ref }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: node test/unit.mjs
+
+      - name: Build the AppImage and .deb
+        run: npm run dist:linux
+
+      - name: Check the built app starts
+        run: |
+          export CASPARCG_ADVANCED_USERDATA="$RUNNER_TEMP/ud"
+          xvfb-run -a release/linux-unpacked/casparcg-advanced-client --no-sandbox > "$RUNNER_TEMP/app.log" 2>&1 &
+          run=$!
+          ok=0
+          for i in $(seq 1 40); do
+            sleep 1
+            page=$(curl -sf --max-time 2 http://127.0.0.1:8126/ || true)
+            js=200
+            for f in web.js ui/app.js ui/settings.js settings web.css css/app.css css/tokens.css; do
+              [ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 2 "http://127.0.0.1:8126/$f")" = 200 ] || js=0
+            done
+            st=$(curl -sf --max-time 2 http://127.0.0.1:8125/status || true)
+            if [[ "$page" == *'CasparCG Advanced Client'* && $js = 200 && "$st" == *'"connected":false'* ]]; then ok=1; break; fi
+          done
+          pkill -P $run || true; kill $run || true
+          [ $ok = 1 ] || { cat "$RUNNER_TEMP/app.log"; echo '::error::The app started but its services did not answer'; exit 1; }
+
+      - name: Keep the trial build
+        if: env.TAG == ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: CasparCG-Advanced-Client-linux-trial
+          path: |
+            release/*.AppImage
+            release/*.deb
+          retention-days: 7
+
+      - name: Publish to the GitHub Release
+        if: env.TAG != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          files=(release/CasparCG-Advanced-Client-x86_64.AppImage release/*.deb)
+          feed=(release/latest-linux.yml)
+          if [[ "$TAG" == *-* ]]; then feed=(); fi
+          ls -l "${files[@]}" "${feed[@]}"
+          gh release upload "$TAG" "${files[@]}" --clobber
+          for f in "${feed[@]}"; do gh release upload "$TAG" "$f" --clobber; done
