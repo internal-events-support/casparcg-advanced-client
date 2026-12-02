@@ -1,7 +1,7 @@
 // Right column: properties of the selected item(s). Built from the tool definitions.
 import { isContainer, isPlaylist, tool, type Prop } from '../shared/tools';
 import type { Item } from '../shared/types';
-import { button, checkbox, h, icon, iconButton, popup, stepper, textField, toggle, type Child } from './kit';
+import { button, checkbox, h, icon, iconButton, popup, stepper, textField, toggle, type Child } from '@neriftafu/app-core/ui/kit';
 import { COLORS } from './rundown';
 import { missing, relinkSheet } from './relinkui';
 import { channelOptions, clock, edit, itemSeconds, on, selected, store } from './store';

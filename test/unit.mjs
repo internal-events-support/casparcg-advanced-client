@@ -1,13 +1,13 @@
 // Rundown files and tool commands, without a server.
-import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
+import esbuild from 'esbuild'
 import { ROOT, checker } from './lib.mjs'
 
 const out = path.join(ROOT, 'dist/test')
-for (const f of ['shared/xml', 'shared/tools', 'shared/merge', 'main/commands', 'main/osc', 'main/migrate']) execFileSync(process.execPath, [path.join(ROOT, 'node_modules/esbuild/bin/esbuild'), path.join(ROOT, `src/${f}.ts`), '--bundle', '--platform=node', '--format=esm', `--outfile=${path.join(out, path.basename(f))}.mjs`, '--log-level=error'])
+for (const f of ['shared/xml', 'shared/tools', 'shared/merge', 'main/commands', 'main/osc', 'main/migrate']) esbuild.buildSync({ entryPoints: [path.join(ROOT, `src/${f}.ts`)], bundle: true, platform: 'node', format: 'esm', outfile: `${path.join(out, path.basename(f))}.mjs`, logLevel: 'error', preserveSymlinks: true })
 const imp = (n) => import(pathToFileURL(path.join(out, n + '.mjs')))
 const { parseRundown, writeRundown } = await imp('xml')
 const { TOOLS, newItem } = await imp('tools')

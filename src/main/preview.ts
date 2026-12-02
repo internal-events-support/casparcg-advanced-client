@@ -1,5 +1,6 @@
 // Local clip preview. Opens the media file itself, so it needs no channel (and no server).
 // Clips this app cannot play directly (ProRes, DNxHD, MKV …) get a small preview copy made with ffmpeg, kept in a cache.
+import { siblingExe } from '@neriftafu/app-core/main/platform';
 import { spawn, type ChildProcess } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -82,7 +83,7 @@ export class Preview {
 
   private async probe(file: string): Promise<Probe> {
     const ff = this.ffmpeg();
-    const exe = ff.replace(/ffmpeg(\.exe)?$/i, 'ffprobe$1');
+    const exe = siblingExe(ff, 'ffmpeg', 'ffprobe');
     const j = JSON.parse(await this.run(exe, ['-v', 'error', '-print_format', 'json', '-show_streams', '-show_format', file])) as { streams: Record<string, string | number>[]; format: Record<string, string> };
     const v = j.streams.find((s) => s.codec_type === 'video' && s.codec_name !== 'mjpeg') ?? j.streams.find((s) => s.codec_type === 'video');
     const a = j.streams.find((s) => s.codec_type === 'audio');

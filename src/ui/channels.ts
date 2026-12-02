@@ -1,7 +1,7 @@
 // Channels tab: names and playback overlays of the channels, what is on every layer, transport for each, and takes.
 import { newItem } from '../shared/tools';
 import { DEFAULT_OVERLAY, type LayerState, type Loc, type Overlay } from '../shared/types';
-import { button, checkbox, confirmSheet, h, icon, iconButton, popover, popup, segmented, toggle } from './kit';
+import { button, checkbox, confirmSheet, h, icon, iconButton, popover, popup, segmented, toggle } from '@neriftafu/app-core/ui/kit';
 import { call, channelName, channelOptions, channelText, insert, on, spot, store } from './store';
 
 interface Row { loc: Loc; el: HTMLElement; badge: HTMLElement; name: HTMLElement; list: HTMLElement; next: HTMLElement; bar: HTMLElement; play: HTMLButtonElement; steps: HTMLButtonElement[]; was: string }

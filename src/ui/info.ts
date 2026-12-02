@@ -1,7 +1,7 @@
 // Right column in Show: what the selected entry is and what it will do. Nothing here can be changed.
 import { isContainer, isPlaylist, tool, type Prop } from '../shared/tools';
 import type { Item } from '../shared/types';
-import { h, icon } from './kit';
+import { h, icon } from '@neriftafu/app-core/ui/kit';
 import { missing } from './relinkui';
 import { channelText, clock, fpsOf, itemSeconds, media, on, playlistOf, select, selected, store } from './store';
 

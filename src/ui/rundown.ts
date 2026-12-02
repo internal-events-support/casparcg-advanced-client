@@ -1,7 +1,7 @@
 // The rundown, in two forms: Edit (change the show) and Show (run it, nothing can be changed).
 import { findItem, isContainer, isPlaylist, tool } from '../shared/tools';
 import { stem, type Action, type Doc, type Item } from '../shared/types';
-import { button, confirmSheet, h, icon, iconButton, menu, promptSheet, type MenuItem } from './kit';
+import { button, confirmSheet, h, icon, iconButton, menu, promptSheet, type MenuItem } from '@neriftafu/app-core/ui/kit';
 import { DRAG, dragItems } from './library';
 import { missing, missingItems, relinkSheet } from './relinkui';
 import { activate, applyTemplate, call, canHold, clock, copy, copyTemplate, doc, duplicate, hasTemplate, edit, emit, execute, homeDevice, insert, itemSeconds, moveItems, mutate, newDoc, on, openFiles, openPath, paste, removeSelected, save, select, selected, selectedTop, store, toast, ungroup, visible, channelText, spot, touch, vt, download, wrap, type Spot } from './store';

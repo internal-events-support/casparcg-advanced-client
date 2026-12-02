@@ -1,5 +1,5 @@
 // The edges between the columns. Each is dragged, and a double click puts it back. Show keeps its own width.
-import { h } from './kit';
+import { h } from '@neriftafu/app-core/ui/kit';
 
 type Col = 'library' | 'details' | 'showDetails';
 const LEAST: Record<Col, number> = { library: 200, details: 310, showDetails: 280 };

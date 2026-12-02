@@ -2,3 +2,6 @@ node_modules/
 dist/
 *.log
 release/
+static/css/tokens.css
+static/css/settings.css
+static/css/window.css

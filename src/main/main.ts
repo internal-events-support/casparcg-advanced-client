@@ -17,10 +17,13 @@ import { carryOver, OLD_FOLDER } from './migrate';
 import { pickMain, startOverlay, type OverlayView } from './overlay';
 import { Preview } from './preview';
 import { Runner } from './runner';
-import { mayStart, RELEASES, Updater } from './update';
+import { appIcon, exeFilters, exeName, findExeIn, setAppId } from '@neriftafu/app-core/main/platform';
+import { mayStart, releasesPage, Updater } from '@neriftafu/app-core/main/updater';
 import { addresses, Web, type Client, type WebHooks } from './web';
 
+const RELEASES = releasesPage('casparcg-advanced-client');
 const ownFolder = process.env.CASPARCG_ADVANCED_USERDATA;
+setAppId('com.neriftafu.casparcg-advanced-client', 'casparcg-advanced-client');
 app.setPath('userData', ownFolder || path.join(app.getPath('appData'), 'CasparCG Advanced Client'));
 if (!mayStart()) app.exit(0);
 else if (!app.requestSingleInstanceLock()) app.quit();
@@ -32,7 +35,7 @@ else if (!ownFolder) {
 
 const ROOT = path.join(__dirname, '..', '..');
 const ud = (f: string) => path.join(app.getPath('userData'), f);
-const ICON = path.join(ROOT, 'static', 'icon.png');
+const ICON = appIcon(path.join(ROOT, 'static'));
 
 let win: BrowserWindow | null = null;
 let settingsWin: BrowserWindow | null = null;
@@ -156,8 +159,8 @@ async function findMedia(d: Device): Promise<void> {
       autoMedia.set(d.cfg.name, folder);
       writeSafe(ud('media.json'), JSON.stringify([...autoMedia]));
     }
-    const ff = path.join(root, 'ffmpeg.exe');
-    if (fs.existsSync(ff)) autoFfmpeg = ff;
+    const ff = findExeIn('ffmpeg', root);
+    if (ff) autoFfmpeg = ff;
   } catch { /* preview falls back to Settings */ }
 }
 function mediaFolder(dev: string): string {
@@ -507,7 +510,7 @@ const handlers: Record<string, (...a: never[]) => unknown> = {
   webNewCode: async () => { if (who().web) throw new Refused('That can only be changed on the show PC'); settings = { ...settings, web: { ...settings.web, code: newCode() } }; saveSettings(); syncServices(); settingsWin?.webContents.send('settings', settings); return settings; },
   deviceStates: () => state().devices,
   browseFolder: async () => { const r = await dialog.showOpenDialog(settingsWin ?? win!, { properties: ['openDirectory'] }); return r.filePaths[0] ?? ''; },
-  browseExe: async () => { const r = await dialog.showOpenDialog(settingsWin ?? win!, { title: 'Choose ffmpeg.exe', filters: [{ name: 'ffmpeg', extensions: ['exe'] }], properties: ['openFile'] }); return r.filePaths[0] ?? ''; },
+  browseExe: async () => { const r = await dialog.showOpenDialog(settingsWin ?? win!, { title: `Choose ${exeName('ffmpeg')}`, filters: exeFilters('ffmpeg'), properties: ['openFile'] }); return r.filePaths[0] ?? ''; },
   update: () => updater.state(),
   updateCheck: () => updater.check(),
   updatePage: () => shell.openExternal(updater.state().ready ? `${RELEASES}/tag/v${updater.state().ready}` : `${RELEASES}/latest`),
@@ -596,7 +599,7 @@ void app.whenReady().then(() => {
   runner.on('problem', problem);
   runner.on('playout', (c: string) => who().send('playout', c));
   try { for (const [k, v] of JSON.parse(fs.readFileSync(ud('media.json'), 'utf8')) as [string, string][]) autoMedia.set(k, v); } catch { /* none yet */ }
-  for (const [, v] of autoMedia) { const ff = path.join(path.dirname(v), 'ffmpeg.exe'); if (fs.existsSync(ff)) autoFfmpeg = ff; }
+  for (const [, v] of autoMedia) { const ff = findExeIn('ffmpeg', path.dirname(v)); if (ff) autoFfmpeg = ff; }
   runner.docs = new Map(loadSession().map((d) => [d.id, d]));
   for (const d of runner.docs.values()) { revs.set(d.id, nextRev()); for (const i of flat(d.items)) if (i.type === 'SHELL') knownShell.add(shellOf(i)); }
   updater = new Updater({
@@ -604,7 +607,7 @@ void app.whenReady().then(() => {
     busy: () => engine.needed().length > 0,
     changed: (s) => { win?.webContents.send('update', s); settingsWin?.webContents.send('update', s); },
     log: (dir, t) => log(dir, 'Update', t),
-  });
+  }, { testFeedEnv: 'CASPARCG_ADVANCED_UPDATES' }); // the first look waits, so playlists from before a restart are picked up first
   updater.start();
   syncDevices();
   syncServices();

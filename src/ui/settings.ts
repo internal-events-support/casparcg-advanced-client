@@ -1,6 +1,6 @@
 // Settings window (same layout as Google Meet ISO's): sidebar plus grouped rows. Every control saves straight away.
 import type { DeviceState, Settings, UpdateState } from '../shared/types';
-import { h, icon, iconButton, popup, toggle, type Child } from './kit';
+import { h, icon, iconButton, popup, toggle, type Child } from '@neriftafu/app-core/ui/kit';
 import { toast, vt } from './store';
 
 let s: Settings;
