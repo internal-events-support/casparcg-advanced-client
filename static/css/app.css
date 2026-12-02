@@ -349,14 +349,16 @@ kbd { font: 500 var(--fs-xxs) var(--font); color: var(--text-2); background: rgb
 .s-scroll.fill .s-logs { flex: 1; min-height: 0; display: flex; flex-direction: column; border-top: 0; }
 .s-logs { border-top: 1px solid rgba(0,0,0,.35); min-width: 0; overflow: hidden; }
 .s-log-list { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 10px 12px; font-size: var(--fs-sm); user-select: text; }
+.s-log-list:empty::before { content: 'Nothing yet. Commands sent to the servers, their replies and any problems appear here.'; display: block; padding: 26px 14px; text-align: center; color: var(--text-2); }
 .s-log-row { display: grid; grid-template-columns: 84px minmax(0, 88px) 54px minmax(0, 1fr); gap: 8px; line-height: 18px; color: var(--text); }
 .s-log-row .t, .s-log-row .g, .s-log-row .l { color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
 .s-log-row .m { white-space: pre-wrap; overflow-wrap: anywhere; }
 .s-log-row.lv-error .l, .s-log-row.lv-error .m { color: #FF6B60; }
 .s-log-row.lv-verbose .m { color: var(--text-2); }
 .s-log-bar { flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-top: 1px solid rgba(255,255,255,.06); }
+.s-log-bar .field.cmd ~ .spacer { flex: 0 0 4px; }
 .s-log-group { display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-sm); white-space: nowrap; }
-.s-log-bar .field.cmd { flex: 1; min-width: 0; max-width: 640px; font-family: var(--mono); font-size: var(--fs-sm); }
+.s-log-bar .field.cmd { flex: 1; min-width: 0; font-family: var(--mono); font-size: var(--fs-sm); }
 
 /* ---------- status bar ---------- */
 .statusbar .conn { height: 20px; padding: 0 9px; font-size: var(--fs-xs); }
