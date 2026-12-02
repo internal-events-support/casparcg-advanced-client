@@ -10,7 +10,7 @@ import { buildRundown, closeDoc, markUsed, setCollapsed } from './rundown';
 import { splitters } from './split';
 import { activate, applyTemplate, call, copy, copyTemplate, doc, duplicate, emit, execute, fromOther, gotDocs, homeDevice, moveSelection, newDoc, on, openFiles, paste, touch, removeSelected, save, store, sync, toast, undo, ungroup, visible, vt, wrap } from './store';
 
-type Tab = 'edit' | 'show' | 'channels' | 'activity';
+type Tab = 'edit' | 'show' | 'channels';
 let tab: Tab = 'edit';
 let body: HTMLElement;
 let columns: ReturnType<typeof splitters>;
@@ -44,7 +44,7 @@ function showTab(t: Tab): void {
 
 // ---- top bar ----------------------------------------------------------------------------------------------
 function topBar(): HTMLElement {
-  nav = segmented([{ value: 'edit', label: 'Edit' }, { value: 'show', label: 'Show' }, { value: 'channels', label: 'Channels' }, { value: 'activity', label: 'Activity' }], tab, (v) => showTab(v as Tab));
+  nav = segmented([{ value: 'edit', label: 'Edit' }, { value: 'show', label: 'Show' }, { value: 'channels', label: 'Channels' }], tab, (v) => showTab(v as Tab));
   const settings = h('button.btn.pill.settings-btn', icon('gear'), h('span', 'Settings')) as HTMLButtonElement;
   settings.addEventListener('click', openSettings);
   return h('header.topbar', h('div.left', h('span.app-title', 'CasparCG Advanced Client')), h('div.center', nav.el), h('div.right', updateBtn, settings));
@@ -76,42 +76,6 @@ function openSettings(): void {
   frame = h('div.sheet-layer.web-settings', h('div', iconButton('x', close, 'Close', 'plain'), h('iframe', { src: '/settings', title: 'Settings' })));
   frame.addEventListener('mousedown', (e) => { if (e.target === frame) close(); });
   document.body.append(frame);
-}
-
-// ---- activity ---------------------------------------------------------------------------------------------
-function buildActivity(): HTMLElement {
-  const list = h('div.s-log-list');
-  let only = false;
-  let follow = true;
-  const time = (t: number) => new Date(t).toLocaleTimeString('en-GB') + '.' + String(t % 1000).padStart(3, '0');
-  const add = (l: LogLine) => {
-    if (only && l.dir !== 'err') return;
-    list.append(h(`div.s-log-row.lv-${l.dir === 'err' ? 'error' : l.dir === 'in' ? 'verbose' : 'info'}`, h('span.t', time(l.t)), h('span.g', l.device), h('span.l', { out: 'Sent', in: 'Reply', info: 'Info', err: 'Problem' }[l.dir]), h('span.m', l.text)));
-    while (list.children.length > 800) list.firstElementChild!.remove();
-    if (follow) list.scrollTop = list.scrollHeight;
-  };
-  const all = () => { list.textContent = ''; follow = false; store.logs.forEach(add); follow = true; list.scrollTop = list.scrollHeight; };
-  // Stay on the newest line unless scrolled back; a hidden or resized list loses its place, so put it back.
-  let height = 0;
-  list.addEventListener('scroll', () => { if (list.clientHeight && list.clientHeight === height) follow = list.scrollTop + height > list.scrollHeight - 40; });
-  new ResizeObserver(() => { height = list.clientHeight; if (height && follow) list.scrollTop = list.scrollHeight; }).observe(list);
-  const hist: string[] = [];
-  let hi = 0;
-  const cmd = textField('', () => undefined, { placeholder: 'Send a command to the server, e.g. INFO 1', cls: 'cmd' });
-  cmd.el.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowUp' && hist.length) { hi = Math.max(0, hi - 1); cmd.el.value = hist[hi]; e.preventDefault(); }
-    if (e.key === 'ArrowDown' && hist.length) { hi = Math.min(hist.length, hi + 1); cmd.el.value = hist[hi] ?? ''; e.preventDefault(); }
-    if (e.key !== 'Enter' || !cmd.el.value.trim()) return;
-    e.stopImmediatePropagation();
-    const c = cmd.el.value.trim();
-    hist.push(c);
-    hi = hist.length;
-    cmd.el.value = '';
-    void call<string[]>('raw', homeDevice(), c).then((r) => { for (const l of (r ?? []).slice(0, 200)) add({ t: Date.now(), dir: 'in', device: '', text: l }); });
-  });
-  vt.on('log', ((l: LogLine) => { store.logs.push(l); if (store.logs.length > 1500) store.logs.splice(0, 300); add(l); }) as never);
-  all();
-  return h('section.s-logs', list, h('div.s-log-bar', cmd.el, h('span.spacer'), h('span.s-log-group', 'Problems only', toggle(false, (v) => { only = v; all(); }, { cls: 'sm' }).el), button('Clear', () => { store.logs = []; all(); }, 'sm')));
 }
 
 // ---- bottom bar ---------------------------------------------------------------------------------------------
@@ -180,7 +144,7 @@ function keys(e: KeyboardEvent): void {
   if (ctrl && k === 'z') { done(); undo(e.shiftKey); return; }
   if (ctrl && k === 'y') { done(); undo(true); return; }
   if (e.key === ' ') { done(); if (!e.repeat && (editing || tab === 'show')) previewToggle(); return; }
-  if (tab === 'activity' || tab === 'channels') return;
+  if (tab === 'channels') return;
   if (editing && !e.altKey && !ctrl && (k === 'i' || k === 'o')) { done(); if (!e.repeat) previewKey(e.shiftKey ? (k === 'i' ? 'goIn' : 'goOut') : k === 'i' ? 'in' : 'out'); return; }
   if (editing && !e.altKey && !ctrl && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { done(); previewKey(`${e.key === 'ArrowLeft' ? 'back' : 'fwd'}${e.shiftKey ? '10' : ''}`); return; }
   if (tab === 'show' && k === 'u' && !ctrl && !e.altKey) { done(); if (!e.repeat) markUsed(); return; }
@@ -215,7 +179,7 @@ async function start(): Promise<void> {
   const root = document.getElementById('app')!;
   const top = topBar();
   const tabhost = h('main.tabhost');
-  for (const [k, el] of [['edit', buildRundown('edit')], ['show', buildRundown('show', () => showTab('edit'))], ['channels', buildChannels()], ['activity', buildActivity()]] as [Tab, HTMLElement][]) {
+  for (const [k, el] of [['edit', buildRundown('edit')], ['show', buildRundown('show', () => showTab('edit'))], ['channels', buildChannels()]] as [Tab, HTMLElement][]) {
     el.classList.add('tab');
     hosts.set(k, el);
     tabhost.append(el);

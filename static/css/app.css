@@ -343,7 +343,10 @@ kbd { font: 500 var(--fs-xxs) var(--font); color: var(--text-2); background: rgb
 .in-acts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 8px; }
 .in-deck { margin: 0 4px 10px; font-size: var(--fs-xs); }
 
-/* ---------- activity ---------- */
+/* ---------- activity (a page of Settings) ---------- */
+.s-scroll.fill { overflow: hidden; padding: 0; display: flex; flex-direction: column; }
+.s-scroll.fill > .s-pane { flex: 1; min-height: 0; max-width: none; margin: 0; display: flex; flex-direction: column; }
+.s-scroll.fill .s-logs { flex: 1; min-height: 0; display: flex; flex-direction: column; border-top: 0; }
 .s-logs { border-top: 1px solid rgba(0,0,0,.35); min-width: 0; overflow: hidden; }
 .s-log-list { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 10px 12px; font-size: var(--fs-sm); user-select: text; }
 .s-log-row { display: grid; grid-template-columns: 84px minmax(0, 88px) 54px minmax(0, 1fr); gap: 8px; line-height: 18px; color: var(--text); }
