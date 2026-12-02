@@ -1,23 +1,27 @@
 # CasparCG Advanced Client
 
-A Windows client for CasparCG Server, for running video and graphics at events. It has playlists, takes between any two channels, and a preview that plays clips on your own PC. The server doesn't need any changes.
+A client for CasparCG Server, on Windows and Linux, for running video and graphics at events. It has playlists, takes between any two channels, and a preview that plays clips on your own PC. The server doesn't need any changes.
 
 It has the same tools, shortcuts and rundown files as the original CasparCG Client. You can run it from the app, a browser, a phone on the same network, [Companion](https://github.com/internal-events-support/companion-module-neriftafu-casparcgadvancedclient), or [over HTTP and OSC](docs/remote-control.md).
 
 ![The Edit tab, with the media library, a rundown with two playlists, and a trimmed clip in the preview](docs/images/app.png)
 
-**[Download the installer](https://github.com/internal-events-support/casparcg-advanced-client/releases/latest/download/CasparCG-Advanced-Client-Setup.exe)**
+**Download: [Windows installer](https://github.com/internal-events-support/casparcg-advanced-client/releases/latest/download/CasparCG-Advanced-Client-Setup.exe) · [Linux AppImage](https://github.com/internal-events-support/casparcg-advanced-client/releases/latest/download/CasparCG-Advanced-Client-x86_64.AppImage) · [Linux .deb](https://github.com/internal-events-support/casparcg-advanced-client/releases/latest)**
 
 ## Installing
 
 You need:
 
-- 64-bit Windows 10 or 11
+- 64-bit Windows 10 or 11, or 64-bit Linux
 - a CasparCG Server, on this PC or another one
 - its media scanner running, for the list of clips and their thumbnails
 - ffmpeg on this PC, but only for previewing clips
 
-Run the installer. It doesn't need an administrator. Windows SmartScreen may warn you because the installer isn't code-signed. The app connects to a server on the same PC by itself. For any other, go to Settings → Servers.
+On Windows, run the installer. It doesn't need an administrator. Windows SmartScreen may warn you because the installer isn't code-signed.
+
+On Linux, use the AppImage, which updates itself, or install the .deb. The AppImage needs FUSE: on Ubuntu 24.04 and later that's `sudo apt install libfuse2t64`. Without it, the .deb works as it is.
+
+The app connects to a server on the same computer by itself. For any other, go to Settings → Servers.
 
 If you have version 1.3.0 or earlier, run the installer once by hand, as those can't update themselves. Your settings are kept. If 1.3.0 was installed for all users of the PC, uninstall it first, and if you used the portable exe, delete it.
 
