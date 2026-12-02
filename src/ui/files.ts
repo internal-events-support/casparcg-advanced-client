@@ -1,6 +1,7 @@
 // Opening and saving from a browser, where there are no file dialogs for the show PC.
 import type { Doc } from '../shared/types';
-import { button, confirmSheet, h, icon, popup, textField } from './kit';
+import { join } from '@neriftafu/app-core/shared/paths';
+import { button, confirmSheet, h, icon, popup, textField } from '@neriftafu/app-core/ui/kit';
 
 export interface Folder { dir: string; files: string[] }
 const short = (d: string) => d.split(/[\\/]/).filter(Boolean).slice(-2).join(' / ');
@@ -22,7 +23,7 @@ export function openSheet(folders: Folder[]): Promise<{ path: string } | { name:
     input.addEventListener('change', () => { const f = input.files?.[0]; if (f) void f.text().then((text) => done({ name: f.name, text })); });
     const list = h('div.rl-list', ...folders.filter((f) => f.files.length).flatMap((f) => [h('div.files-dir', { title: f.dir }, short(f.dir)), ...f.files.map((n) => {
       const b = h('button.files-row', icon('doc'), h('span', n));
-      b.addEventListener('click', () => done({ path: `${f.dir}\\${n}` }));
+      b.addEventListener('click', () => done({ path: join(f.dir, n) }));
       return b;
     })]));
     if (!list.children.length) list.append(h('div.lib-empty', 'No rundowns found on the show PC'));

@@ -2,7 +2,7 @@
 import type { Action, AppState, DocPut, Library, LogLine, Settings, UpdateState } from '../shared/types';
 import { buildInfo } from './info';
 import { buildInspector } from './inspector';
-import { button, confirmSheet, h, icon, iconButton, popover, segmented, textField, toggle } from './kit';
+import { button, confirmSheet, h, icon, iconButton, popover, segmented, textField, toggle } from '@neriftafu/app-core/ui/kit';
 import { buildLibrary } from './library';
 import { buildChannels } from './channels';
 import { buildPreview, previewMode, previewKey, previewPause, previewToggle } from './preview';

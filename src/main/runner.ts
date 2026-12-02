@@ -1,5 +1,6 @@
 // Executes rundown items: delays, durations, groups, playlists, HTTP/OSC tools and per-item state.
-import { spawn, type ChildProcess } from 'node:child_process';
+import { runShell, stopTree } from '@neriftafu/app-core/main/platform';
+import type { ChildProcess } from 'node:child_process';
 import dgram from 'node:dgram';
 import { EventEmitter } from 'node:events';
 import fs from 'node:fs';
@@ -175,7 +176,7 @@ export class Runner extends EventEmitter {
     if (key === 'cgshell') this.endShell(i.id);
     // Several lines run one after another, stopping at the first that fails.
     const line = cmd.split(/\r?\n/).map((x) => x.trim()).filter(Boolean).join(' && ');
-    const c = spawn(line, { shell: true, cwd: dir, windowsHide: true });
+    const c = runShell(line, dir);
     let tail = '';
     const take = (d: Buffer) => { tail = (tail + String(d)).slice(-2000); };
     c.stdout?.on('data', take);
@@ -196,8 +197,7 @@ export class Runner extends EventEmitter {
     const c = this.shells.get(id);
     if (!c?.pid) return;
     this.shells.delete(id);
-    if (process.platform === 'win32') spawn('taskkill', ['/PID', String(c.pid), '/T', '/F'], { windowsHide: true });
-    else c.kill();
+    stopTree(c);
   }
 
   private take(i: Item): Promise<string> {

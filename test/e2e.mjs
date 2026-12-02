@@ -3,7 +3,7 @@ import dgram from 'node:dgram'
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
-import { CG, checker, sleep, startApp, startServer } from './lib.mjs'
+import { CG, checker, exe, sleep, startApp, startServer } from './lib.mjs'
 
 const [dir, media, logFile] = process.argv.slice(2)
 if (logFile) { const s = fs.createWriteStream(logFile); console.log = (...a) => s.write(a.join(' ') + '\n') }
@@ -218,7 +218,7 @@ try {
 	fs.rmSync(path.join(media, 'vtrec.mov'), { force: true })
 	await srv.amcp('ADD 1 FILE vtrec.mov -codec:a pcm_s16le -codec:v libx264 -preset:v ultrafast -filter:v format=pix_fmts=yuv420p', 1200)
 	await take('fadeplay'); await sleep(900); await take('cut'); await sleep(900); await srv.amcp('REMOVE 1 FILE vtrec.mov', 1800)
-	const raw = execFileSync(path.join(CG, 'ffmpeg.exe'), ['-v', 'error', '-i', path.join(media, 'vtrec.mov'), '-vf', 'scale=1:1:flags=area,format=rgb24', '-f', 'rawvideo', '-'], { maxBuffer: 1e8 })
+	const raw = execFileSync(path.join(CG, exe('ffmpeg')), ['-v', 'error', '-i', path.join(media, 'vtrec.mov'), '-vf', 'scale=1:1:flags=area,format=rgb24', '-f', 'rawvideo', '-'], { maxBuffer: 1e8 })
 	const runs = []
 	for (let i = 0; i + 2 < raw.length; i += 3) { const [r, , b] = [raw[i], 0, raw[i + 2]]; const d = r > 200 && b < 40 ? 'R' : b > 200 && r < 40 ? 'B' : r + b > 150 ? 'mix' : 'DARK'; if (runs.at(-1)?.[0] === d) runs.at(-1)[1]++; else runs.push([d, 1]) }
 	while (runs[0]?.[0] === 'DARK') runs.shift(); while (runs.at(-1)?.[0] === 'DARK') runs.pop()

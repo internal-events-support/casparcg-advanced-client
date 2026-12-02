@@ -2,7 +2,7 @@
 import { findItem, tool, walk } from '../shared/tools';
 import { guesses, isMissing, relink, type Guess, type Seen } from '../shared/relink';
 import type { Item } from '../shared/types';
-import { button, checkbox, h, icon, popup, textField, type OptList } from './kit';
+import { button, checkbox, h, icon, popup, textField, type OptList } from '@neriftafu/app-core/ui/kit';
 import { call, doc, emit, homeDevice, mutate, store, toast } from './store';
 
 export const missing = (i: Item): boolean => isMissing(i, store.library[i.device || homeDevice()]);

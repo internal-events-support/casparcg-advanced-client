@@ -1,7 +1,7 @@
 // Clip preview: plays the file on this PC. Nothing here touches the server's channels.
 import { findItem } from '../shared/tools';
 import type { Item } from '../shared/types';
-import { h, icon, iconButton } from './kit';
+import { h, icon, iconButton } from '@neriftafu/app-core/ui/kit';
 import { doc, edit, fpsOf, homeDevice, on, playlistOf, selected, store, toast, vt } from './store';
 
 interface Info { url: string; kind: 'video' | 'image' | 'audio'; fps: number; duration: number; width: number; height: number; codec: string; alpha: boolean; proxy: boolean }

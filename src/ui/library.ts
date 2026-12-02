@@ -1,7 +1,7 @@
 // Left column: media, templates, tools, stored data and presets. Drag anything into the rundown or a playlist.
 import { newItem, TOOLS } from '../shared/tools';
 import type { Item, Library, MediaEntry } from '../shared/types';
-import { button, confirmSheet, h, icon, iconButton, menu, popup, promptSheet, segmented, textField } from './kit';
+import { button, confirmSheet, h, icon, iconButton, menu, popup, promptSheet, segmented, textField } from '@neriftafu/app-core/ui/kit';
 import { previewClip } from './preview';
 import { touch, call, clock, hasTemplate, homeDevice, insert, itemFromMedia, stamp, on, playlists, selectedTop, store, thumb, toast, wrap } from './store';
 

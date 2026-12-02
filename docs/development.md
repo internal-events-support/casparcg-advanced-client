@@ -25,6 +25,16 @@ python test/hidden.py 300 node test/web.mjs <work dir> <chrome.exe> <rundown.xml
 
 `hidden.py` runs a command on a separate desktop, so the test windows don't get in your way. The server is expected in `../server/build/casparcg_server`, or wherever `CASPAR_DIR` says.
 
+## The shared core
+
+The design system (`tokens.css`, `settings.css`, `window.css`), the UI kit, file paths, the platform layer and the updater come from [@neriftafu/app-core](https://github.com/internal-events-support/neriftafu-app-core), which every neriftafu app uses. Change them there, not here. The build copies the stylesheets into `static/css/`, so those three aren't committed.
+
+It's installed from a tagged version on GitHub, named in `package.json`. To change the core and this app together, clone the core next to this folder, point `package.json` at `file:../neriftafu-app-core` while you work, and put the new tag back once the core is released.
+
+## Windows and Linux
+
+The app does the same on both. `npm run dist` builds the Windows installer and `npm run dist:linux` builds an AppImage and a .deb, each on its own system. Anything that has to differ between the two goes in the core's platform layer, so there are no `process.platform` checks in this app.
+
 ## Where things are
 
 | File | What's in it |
@@ -37,12 +47,11 @@ python test/hidden.py 300 node test/web.mjs <work dir> <chrome.exe> <rundown.xml
 | `src/main/overlay.ts` | The playback overlay. Its page is `static/overlay.html` |
 | `src/main/api.ts` | HTTP and OSC control |
 | `src/main/web.ts` | The web interface's server. `src/web/` runs the client in a browser |
-| `src/main/update.ts` | Updating an installed copy |
 | `src/main/migrate.ts` | Settings from before the app was renamed |
 | `src/shared/tools.ts` | Every tool and its properties, which the inspector is built from |
 | `src/shared/merge.ts` | Several screens editing one rundown |
 | `src/shared/relink.ts` | Missing clips and finding their new names |
-| `src/ui/` | The interface, built from Google Meet ISO's kit and tokens |
+| `src/ui/` | The interface, built from the core's kit and tokens |
 
 Takes don't use BEGIN and COMMIT. The server runs batches on a queue shared by all clients, so another client loading thumbnails can hold them up for seconds.
 

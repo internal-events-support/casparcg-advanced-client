@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { ROOT, checker, connect, sleep } from './lib.mjs'
+import { ELECTRON, ROOT, checker, connect, sleep } from './lib.mjs'
 
 const [logFile] = process.argv.slice(2)
 if (logFile) { const s = fs.createWriteStream(logFile); console.log = (...a) => s.write(a.join(' ') + '\n') }
@@ -20,7 +20,7 @@ fs.mkdirSync(path.join(tmp, 'start'))
 fs.writeFileSync(path.join(tmp, 'start/package.json'), '{"name":"renamed-test","main":"main.js"}')
 fs.writeFileSync(path.join(tmp, 'start/main.js'), `require('electron').app.setPath('appData', ${JSON.stringify(tmp)}); require(${JSON.stringify(path.join(ROOT, 'dist/main/main.js'))})`)
 const run = async (f) => {
-	const proc = spawn(path.join(ROOT, 'node_modules/electron/dist/electron.exe'), [path.join(tmp, 'start'), '--remote-debugging-port=9333'], { env: { ...process.env, CASPARCG_ADVANCED_USERDATA: undefined, ELECTRON_RUN_AS_NODE: undefined }, stdio: 'ignore' })
+	const proc = spawn(ELECTRON, [path.join(tmp, 'start'), '--remote-debugging-port=9333'], { env: { ...process.env, CASPARCG_ADVANCED_USERDATA: undefined, ELECTRON_RUN_AS_NODE: undefined }, stdio: 'ignore' })
 	const gone = new Promise((r) => proc.on('exit', r))
 	try {
 		let t
